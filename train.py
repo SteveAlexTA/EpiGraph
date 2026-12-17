@@ -28,9 +28,9 @@ arg_parser.add_argument("--hid_dim", type=int, default=128)
 
 arg_parser.add_argument("--num_head", type=int, default=8)
 
-arg_parser.add_argument("--learning_rate", type=int, default=1e-5)
+arg_parser.add_argument("--learning_rate", type=float, default=1e-5)
 
-arg_parser.add_argument("--weight_decay", type=int, default=1e-8)
+arg_parser.add_argument("--weight_decay", type=float, default=1e-8)
 
 arg_parser.add_argument("--model_save_dir", type=str, default="model")
 
@@ -55,7 +55,9 @@ with open("epitope3d_train_data.pkl", "rb") as f:
     train_pyg_list = pickle.load(f)
     
 random.seed(seed)
-random.shuffle(train_pyg_list)
+np.random.seed(seed)
+torch.manual_seed(seed)
+torch.cuda.manual_seed_all(seed)
 
 X = train_pyg_list
 kf = KFold(n_splits=kfold) 
@@ -72,12 +74,12 @@ for idx, (train_index, test_index) in enumerate(kf.split(X)):
     best_val_loss = 100000000
     best_auc_roc = 0
     
-    test_sta, test_end = test_index[0], test_index[-1] 
-    print("test_index :", test_sta,"~", test_end)
-    X_test = X[test_sta:test_end+1]
+    print("test_index :", test_index[0], "~", test_index[-1])
+    X_test = [X[i] for i in test_index]
     print("len X_test :", len(X_test))
-    X_train = list(set(X) - set(X_test))
+    X_train = [X[i] for i in train_index]
     print("len X_train :", len(X_train))
+
     
     train_loader = DataLoader(X_train, batch_size=batch_size, shuffle=False)
     test_loader = DataLoader(X_test, batch_size=batch_size, shuffle=False)
@@ -152,10 +154,7 @@ for idx, (train_index, test_index) in enumerate(kf.split(X)):
 
     save_dir = f'{model_save_dir}'
     import os
-    if os.path.isdir(save_dir):
-        pass
-    else:
-        os.mkdir(save_dir)
+    os.makedirs(save_dir, exist_ok=True)
     torch.save(best_model_wts, f'{save_dir}/Best_model_{best_epoch}_{idx}.pt')
     print('-'*10)
     print('Train Finished.')
