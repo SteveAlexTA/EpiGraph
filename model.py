@@ -1,4 +1,4 @@
-from torch_geometric.nn import GATConv
+from torch_geometric.nn import GATv2Conv
 import torch.nn.functional as F
 import torch
 
@@ -13,9 +13,9 @@ class GAT(torch.nn.Module):
         self.in_head = num_head
         self.out_head = out_head
 
-        self.conv_in = GATConv(self.in_dim, self.hid_dim, heads=self.in_head) 
-        self.conv_mid = GATConv(self.hid_dim*self.in_head, self.hid_dim, heads=self.in_head)
-        self.conv_out = GATConv(self.hid_dim*self.in_head, self.out_dim, concat=False, heads=self.out_head)
+        self.conv_in = GATv2Conv(self.in_dim, self.hid_dim, heads=self.in_head) 
+        self.conv_mid = GATv2Conv(self.hid_dim*self.in_head, self.hid_dim, heads=self.in_head)
+        self.conv_out = GATv2Conv(self.hid_dim*self.in_head, self.out_dim, concat=False, heads=self.out_head)
         self.sigmoid = torch.nn.Sigmoid()
         
         
